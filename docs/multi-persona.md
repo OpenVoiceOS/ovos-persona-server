@@ -113,7 +113,7 @@ onwards.
 | OpenAI `/openai/v1` | `model` in the body of `/chat/completions` and `/completions` | 404 |
 | Ollama `/ollama/api` | `model` in the body of `/chat` and `/generate`; `?model=` on `/show` | 404 |
 | Anthropic `/anthropic/v1` | `model` in the body of `/messages` | 404 |
-| Google Gemini `/gemini/v1beta/models` | the `{model}` path segment | 404 |
+| Google Gemini `/gemini/v1beta/models` and `/gemini/v1/models` | the `{model}` path segment | 404 |
 | Cohere `/cohere/v1` | `model` in the body of `/chat` and `/generate` (optional field → default persona) | 404 |
 | AWS Bedrock `/bedrock/model` | the `{model_id}` path segment | falls back to the default persona |
 | HuggingFace TGI `/tgi` | none — see below | — |

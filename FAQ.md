@@ -110,10 +110,10 @@ HTTP 422 validation error.
 
 ---
 
-## API — Gemini (`/gemini/v1beta/models`)
+## API — Gemini (`/gemini/v1beta/models`, `/gemini/v1/models`)
 
 **What Gemini endpoints are available?**
-`POST /gemini/v1beta/models/{model_id}:generateContent`, `POST /gemini/v1beta/models/{model_id}:streamGenerateContent`.
+`POST /gemini/v1beta/models/{model_id}:generateContent`, `POST /gemini/v1beta/models/{model_id}:streamGenerateContent`. The same routes are mounted under `/gemini/v1/models`.
 
 **How is the `model` role handled?**
 Gemini uses `"role": "model"` for assistant turns. This is mapped to `"assistant"` internally before passing to the persona. Source: `ovos_persona_server/gemini.py:38`.

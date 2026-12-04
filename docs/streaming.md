@@ -84,7 +84,7 @@ data: {"type":"message_stop"}
 
 ## Gemini — SSE of GeminiResponse objects
 
-**Endpoint**: `POST /gemini/v1beta/models/{model_id}:streamGenerateContent`
+**Endpoint**: `POST /gemini/v1beta/models/{model_id}:streamGenerateContent` (also under `/gemini/v1/models`)
 
 **Media type**: `text/event-stream`
 
@@ -95,7 +95,7 @@ data: {"candidates":[{"content":{"role":"model","parts":[{"text":"hello"}]},"fin
 data: {"candidates":[{"content":{"role":"model","parts":[{"text":" world"}]},"finishReason":"STOP","index":0}]}\n\n
 ```
 
-**Source**: `ovos_persona_server/gemini.py` — `_stream()` inner generator, lines 115–124.
+**Source**: `ovos_persona_server/gemini.py` — `_stream()` inner generator.
 
 ---
 

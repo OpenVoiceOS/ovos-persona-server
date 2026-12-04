@@ -18,6 +18,8 @@ Swap the provider in one place (`TEXT_EMBEDDINGS_PLUGIN`) and it changes everywh
 | `POST /tgi/embed` | `huggingface_tgi.py` | HF Text-Embeddings-Inference |
 | `POST /bedrock/model/{model}/invoke` | `aws_bedrock.py` | Bedrock Titan / Cohere embed |
 
+Each Gemini route is also mounted under `/gemini/v1/models`.
+
 Anthropic has no first-party embeddings API, so the Anthropic surface intentionally
 exposes none.
 

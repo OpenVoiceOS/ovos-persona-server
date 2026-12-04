@@ -163,6 +163,9 @@ curl -s http://localhost:8337/anthropic/v1/messages \
 
 **Source**: `ovos_persona_server/gemini.py` — `gemini_router`
 
+The same routes are mounted under `/gemini/v1beta/models` and `/gemini/v1/models`.
+`google-genai` 3.x calls `/v1` by default, and earlier releases call `/v1beta`.
+
 | Method | Endpoint | Description |
 | :--- | :--- | :--- |
 | POST | `/gemini/v1beta/models/{model_id}:generateContent` | Generate content |
