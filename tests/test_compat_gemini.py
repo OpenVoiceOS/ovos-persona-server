@@ -281,3 +281,15 @@ class TestGeminiErrorPaths:
         client = TestClient(app, raise_server_exceptions=False)
         resp = client.post(f"/gemini/v1beta/models/{_MODEL_ID}:generateContent", json=_VALID_BODY)
         assert resp.status_code == 500
+
+
+class TestGeminiApiVersions:
+    """google-genai 3.x calls /v1; earlier releases call /v1beta."""
+
+    def test_v1_and_v1beta_answer_the_same(self):
+        app, _ = _make_app(chat_returns="4")
+        client = TestClient(app)
+        for version in ("v1beta", "v1"):
+            resp = client.post(f"/gemini/{version}/models/{_MODEL_ID}:generateContent", json=_VALID_BODY)
+            assert resp.status_code == 200, version
+            assert resp.json()["candidates"][0]["content"]["parts"][0]["text"] == "4"
