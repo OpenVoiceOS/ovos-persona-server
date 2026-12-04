@@ -24,7 +24,7 @@ from ovos_persona_server.schemas.gemini import (
     GeminiResponse,
 )
 
-gemini_router = APIRouter(prefix="/gemini/v1beta/models", tags=["gemini"])
+_models_router = APIRouter(tags=["gemini"])
 
 
 def _normalise_messages(request: GeminiRequest) -> List[Dict[str, str]]:
@@ -70,7 +70,7 @@ def _build_response(text: str, model_id: str) -> GeminiResponse:
     )
 
 
-@gemini_router.post("/{model_id}:generateContent", response_model=None)
+@_models_router.post("/{model_id}:generateContent", response_model=None)
 async def generate_content(
         model_id: str,
         request: GeminiRequest,
@@ -103,7 +103,7 @@ async def generate_content(
     return JSONResponse(_build_response(text, model_id).model_dump())
 
 
-@gemini_router.post("/{model_id}:streamGenerateContent", response_model=None)
+@_models_router.post("/{model_id}:streamGenerateContent", response_model=None)
 async def stream_generate_content(
         model_id: str,
         request: GeminiRequest,
@@ -137,7 +137,7 @@ async def stream_generate_content(
     return StreamingResponse(_stream(), media_type="text/event-stream")
 
 
-@gemini_router.post("/{model_id}:embedContent", response_model=None)
+@_models_router.post("/{model_id}:embedContent", response_model=None)
 async def embed_content(
         model_id: str,
         request: GeminiEmbedContentRequest,
@@ -167,7 +167,7 @@ async def embed_content(
     return JSONResponse(response.model_dump())
 
 
-@gemini_router.post("/{model_id}:batchEmbedContents", response_model=None)
+@_models_router.post("/{model_id}:batchEmbedContents", response_model=None)
 async def batch_embed_contents(
         model_id: str,
         request: GeminiBatchEmbedContentsRequest,
@@ -194,3 +194,9 @@ async def batch_embed_contents(
         embeddings=[GeminiContentEmbedding(values=v) for v in vectors]
     )
     return JSONResponse(response.model_dump())
+
+
+# google-genai 3.x calls /v1 by default and earlier releases call /v1beta.
+gemini_router = APIRouter()
+for _version in ("v1beta", "v1"):
+    gemini_router.include_router(_models_router, prefix=f"/gemini/{_version}/models")
