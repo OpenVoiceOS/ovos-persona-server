@@ -10,7 +10,8 @@ These three are retrieval plugins. Each answers from its own source, so the
 persona needs no model endpoint and no key. The failure plugin ends the chain
 with a canned line when none of them answers.
 
-First build the base image from this repository, then build on top of it:
+First build the base image from this repository. It installs the package from the build
+context, so the image runs this checkout. Then build on top of it:
 
 ```bash
 docker build -t ovos-persona-server:local .
@@ -129,7 +130,7 @@ container to point at your own OpenAI-compatible endpoint.
 
 ## What the base image carries
 
-The base image installs the published `ovos-persona-server` alpha with its `a2a`
+The base image installs `ovos-persona-server` from the build context with its `a2a`
 and `mcp` extras, `ovos-openai-plugin` for any OpenAI-compatible model endpoint,
 and `ovos-solver-failure-plugin` for the canned line that ends a persona chain.
 A custom image `FROM python` directly installs the same three packages.

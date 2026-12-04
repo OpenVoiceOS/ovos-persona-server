@@ -118,7 +118,7 @@ Every API is served on a vendor-prefixed path so multiple clients can coexist wi
 | OpenAI RAG | `/openai/v1` | `…/files`, `…/vector_stores`, `…/vector_stores/{id}/search` — see [RAG](#rag-files--vector-stores) |
 | Ollama | `/ollama/api` | `POST /chat`, `POST /generate`, `GET /tags`, `POST /embed`, `POST /embeddings` |
 | Anthropic | `/anthropic/v1` | `POST /messages` |
-| Google Gemini | `/gemini/v1beta/models` | `POST /{model}:generateContent`, `:streamGenerateContent`, `:embedContent`, `:batchEmbedContents` |
+| Google Gemini | `/gemini/v1beta/models`, `/gemini/v1/models` | `POST /{model}:generateContent`, `:streamGenerateContent`, `:embedContent`, `:batchEmbedContents` |
 | Cohere | `/cohere/v1` | `POST /chat`, `POST /generate`, `POST /embed` |
 | HuggingFace TGI | `/tgi` | `POST /generate`, `POST /generate_stream`, `POST /embed` |
 | AWS Bedrock | `/bedrock/model` | `POST /{model}/invoke` (chat + Titan/Cohere embed), `POST /{model}/invoke-with-response-stream` |
