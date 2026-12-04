@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.18.12a2](https://github.com/OpenVoiceOS/ovos-persona-server/tree/0.18.12a2) (2026-12-04)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-persona-server/compare/0.18.12a1...0.18.12a2)
+
+**Merged pull requests:**
+
+- docs: Gemini /v1 and /v1beta routes, Docker build from checkout [\#153](https://github.com/OpenVoiceOS/ovos-persona-server/pull/153) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.18.12a1](https://github.com/OpenVoiceOS/ovos-persona-server/tree/0.18.12a1) (2026-12-04)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-persona-server/compare/0.18.11a1...0.18.12a1)
@@ -378,10 +386,6 @@
 ## [0.12.0a3](https://github.com/OpenVoiceOS/ovos-persona-server/tree/0.12.0a3) (2026-06-12)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-persona-server/compare/0.12.0a2...0.12.0a3)
-
-**Merged pull requests:**
-
-- test: real-SDK e2e for merged OpenAI + Ollama endpoints \(+ /generate compat fix\) [\#51](https://github.com/OpenVoiceOS/ovos-persona-server/pull/51) ([JarbasAl](https://github.com/JarbasAl))
 
 ## [0.12.0a2](https://github.com/OpenVoiceOS/ovos-persona-server/tree/0.12.0a2) (2026-06-12)
 
