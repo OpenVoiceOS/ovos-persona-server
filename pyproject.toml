@@ -21,6 +21,8 @@ keywords = [
 ]
 dependencies = [
     "fastapi>=0.115",
+    # opentelemetry-api 1.46 made get_logger keyword-only; FastAPI telemetry calls it positionally (open-telemetry/opentelemetry-python#6017)
+    "opentelemetry-api<1.46",
     "ovos-persona>=0.9.0a6",  # memory plugin receives persona config (feat/memory-plugin-config)
     "ovos-plugin-manager>=2.11.1a1",  # tool-call contract (ToolCall, MessageRole.TOOL) + AGENT_TOOLBOX config kwarg
     "ovos-workshop",
