@@ -1,11 +1,16 @@
 FROM python:3.12-slim
 
-# The published alpha with the A2A and MCP extras, the OpenAI-compatible chat
-# engine, and the failure line that ends a persona chain.
-RUN pip install --no-cache-dir --pre \
-        'ovos-persona-server[a2a,mcp]' \
+COPY --from=ghcr.io/astral-sh/uv:latest /uv /usr/local/bin/uv
+
+# The package comes from the build context, so the image runs this checkout.
+# The OpenAI-compatible chat engine and the failure line that ends a persona
+# chain come from PyPI.
+COPY . /src
+RUN uv pip install --system --no-cache --prerelease=allow \
+        '/src[a2a,mcp]' \
         ovos-openai-plugin \
-        ovos-solver-failure-plugin
+        ovos-solver-failure-plugin \
+    && rm -rf /src
 
 ENV XDG_CONFIG_HOME=/config
 WORKDIR /app
