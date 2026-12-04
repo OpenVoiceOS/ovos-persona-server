@@ -15,10 +15,10 @@ Swap the provider in one place (`TEXT_EMBEDDINGS_PLUGIN`) and it changes everywh
 | `POST /cohere/v1/embed` | `cohere.py` | Cohere |
 | `POST /gemini/v1beta/models/{model}:embedContent` | `gemini.py` | Gemini (single) |
 | `POST /gemini/v1beta/models/{model}:batchEmbedContents` | `gemini.py` | Gemini (batch) |
-
-Each Gemini route is also mounted under `/gemini/v1/models`.
 | `POST /tgi/embed` | `huggingface_tgi.py` | HF Text-Embeddings-Inference |
 | `POST /bedrock/model/{model}/invoke` | `aws_bedrock.py` | Bedrock Titan / Cohere embed |
+
+Each Gemini route is also mounted under `/gemini/v1/models`.
 
 Anthropic has no first-party embeddings API, so the Anthropic surface intentionally
 exposes none.
