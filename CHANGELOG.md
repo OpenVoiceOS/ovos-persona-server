@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.18.12a1](https://github.com/OpenVoiceOS/ovos-persona-server/tree/0.18.12a1) (2026-12-04)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-persona-server/compare/0.18.11a1...0.18.12a1)
+
+**Merged pull requests:**
+
+- fix: cap opentelemetry-api below 1.46 so FastAPI telemetry works [\#151](https://github.com/OpenVoiceOS/ovos-persona-server/pull/151) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.18.11a1](https://github.com/OpenVoiceOS/ovos-persona-server/tree/0.18.11a1) (2026-10-21)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-persona-server/compare/0.18.10a1...0.18.11a1)
