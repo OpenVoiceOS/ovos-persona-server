@@ -72,8 +72,9 @@ uv pip install --prerelease=allow 'ovos-persona-server[rag]' \
   ovos-gguf-plugin ovos-chromadb-embeddings-plugin
 ```
 
-The `[rag]` extra pulls the chunker and reranker; the embedder and vector DB are
-ordinary OVOS plugins you choose per deployment (here: gguf + chromadb).
+The embedder and vector DB are ordinary OVOS plugins you choose per deployment
+(here: gguf + chromadb). The `[rag]` extra keeps `httpx` at a version that chromadb
+can use.
 
 ## End-to-end with the OpenAI SDK
 
@@ -234,8 +235,9 @@ Legacy `/v1/...` aliases remain (with a `Deprecation` header) — see
 
 - Each vector store is a collection in the configured `EmbeddingsDB`; deleting the
   store drops the collection.
-- Chunking and reranking come from `ovos-document-chunkers` and an OVOS reranker
-  plugin (the `[rag]` extra).
+- The server cuts each file into chunks of 800 characters, with an overlap of 400
+  characters. It stores the `chunking_strategy` of a request but does not use it.
+- The server does not rerank search results.
 - Image embeddings are not yet wired (text only); `encoding_format="base64"` on the
   OpenAI embeddings endpoint is not yet implemented.
 - The vector DB plugin must expose the collection API (`create_collection`,
