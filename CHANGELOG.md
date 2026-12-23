@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.18.13a1](https://github.com/OpenVoiceOS/ovos-persona-server/tree/0.18.13a1) (2026-12-23)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-persona-server/compare/0.18.12a4...0.18.13a1)
+
+**Merged pull requests:**
+
+- fix: declare ovos-openai-plugin, the engine of the documented personas [\#157](https://github.com/OpenVoiceOS/ovos-persona-server/pull/157) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.18.12a4](https://github.com/OpenVoiceOS/ovos-persona-server/tree/0.18.12a4) (2026-12-23)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-persona-server/compare/0.18.12a3...0.18.12a4)
