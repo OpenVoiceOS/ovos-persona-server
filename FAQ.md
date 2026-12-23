@@ -35,8 +35,8 @@ ovos-persona-server --persona /path/to/persona.json --host 0.0.0.0 --port 8337
 ```json
 {
   "name": "My Assistant",
-  "handlers": ["ovos-solver-openai-plugin"],
-  "ovos-solver-openai-plugin": {"api_url": "...", "key": "sk-..."}
+  "handlers": ["ovos-chat-openai-plugin"],
+  "ovos-chat-openai-plugin": {"api_url": "...", "key": "sk-..."}
 }
 ```
 
