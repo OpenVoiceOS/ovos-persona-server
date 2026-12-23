@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.18.12a3](https://github.com/OpenVoiceOS/ovos-persona-server/tree/0.18.12a3) (2026-12-23)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-persona-server/compare/0.18.12a2...0.18.12a3)
+
+**Merged pull requests:**
+
+- ci: remove the notify workflow that never starts [\#158](https://github.com/OpenVoiceOS/ovos-persona-server/pull/158) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.18.12a2](https://github.com/OpenVoiceOS/ovos-persona-server/tree/0.18.12a2) (2026-12-04)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-persona-server/compare/0.18.12a1...0.18.12a2)
@@ -378,10 +386,6 @@
 ## [0.12.0a4](https://github.com/OpenVoiceOS/ovos-persona-server/tree/0.12.0a4) (2026-06-13)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-persona-server/compare/0.12.0a3...0.12.0a4)
-
-**Merged pull requests:**
-
-- chore: consolidate test/ into tests/ \(single test directory\) [\#53](https://github.com/OpenVoiceOS/ovos-persona-server/pull/53) ([JarbasAl](https://github.com/JarbasAl))
 
 ## [0.12.0a3](https://github.com/OpenVoiceOS/ovos-persona-server/tree/0.12.0a3) (2026-06-12)
 
