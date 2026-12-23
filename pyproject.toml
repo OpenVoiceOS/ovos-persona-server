@@ -38,12 +38,12 @@ dependencies = [
 # httpx<1: a2a-sdk 1.2.3 uses httpx.AsyncClient, which the httpx 1.0 prereleases do not have.
 a2a = ["a2a-sdk[http-server]>=1.2.3", "httpx<1"]
 mcp = ["fastmcp>=4.1.1"]
-# Plugins powering vector-store search (chunking + reranking + embeddings)
+# For vector-store search. The embeddings and vector-store plugins are the choice of the user (docs/rag.md).
 # httpx<1: chromadb, behind the vector store, uses httpx.Limits, which the httpx 1.0 prereleases do not have.
-rag = ["ovos-document-chunkers", "ovos-flashrank-reranker-plugin", "httpx<1"]
+rag = ["ovos-flashrank-reranker-plugin", "httpx<1"]
 # Full deploy-realistic stack for the cross-plugin e2e suite (tests/e2e). Must be the
 # UNION of everything tests/e2e imports so no test silently skips: real gguf embeddings,
-# real vector DBs, chunking/reranking, a deterministic solver, every vendor client SDK,
+# real vector DBs, a deterministic solver, every vendor client SDK,
 # and the MCP runtime.
 e2e = [
     # client SDKs exercised by the vendor e2e tests (must all be present)
@@ -65,7 +65,6 @@ e2e = [
     "ovos-gguf-plugin",
     "ovos-chromadb-embeddings-plugin>=0.3.0a4",  # collection-aware EmbeddingsDB API
     "ovos-qdrant-embeddings-plugin",
-    "ovos-document-chunkers",
     "ovos-flashrank-reranker-plugin",
     "ovos-solver-failure-plugin",
 ]
