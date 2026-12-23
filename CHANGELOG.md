@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.18.12a4](https://github.com/OpenVoiceOS/ovos-persona-server/tree/0.18.12a4) (2026-12-23)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-persona-server/compare/0.18.12a3...0.18.12a4)
+
+**Merged pull requests:**
+
+- docs: name the current OpenAI engine in the persona examples [\#160](https://github.com/OpenVoiceOS/ovos-persona-server/pull/160) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.18.12a3](https://github.com/OpenVoiceOS/ovos-persona-server/tree/0.18.12a3) (2026-12-23)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-persona-server/compare/0.18.12a2...0.18.12a3)
@@ -378,10 +386,6 @@
 ## [0.12.0a5](https://github.com/OpenVoiceOS/ovos-persona-server/tree/0.12.0a5) (2026-06-14)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-persona-server/compare/0.12.0a4...0.12.0a5)
-
-**Merged pull requests:**
-
-- docs: add NGI0 Commons Fund attribution [\#55](https://github.com/OpenVoiceOS/ovos-persona-server/pull/55) ([JarbasAl](https://github.com/JarbasAl))
 
 ## [0.12.0a4](https://github.com/OpenVoiceOS/ovos-persona-server/tree/0.12.0a4) (2026-06-13)
 
