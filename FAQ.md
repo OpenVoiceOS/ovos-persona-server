@@ -44,7 +44,7 @@ ovos-persona-server --persona /path/to/persona.json --host 0.0.0.0 --port 8337
 No. All auth headers (`Authorization`, `x-api-key`) are accepted and ignored. Deploy behind a reverse proxy if public access requires auth.
 
 **What Python versions are supported?**
-Python >= 3.9 (workspace standard is >= 3.10).
+Python >= 3.11.
 
 **How do I run tests?**
 ```bash
