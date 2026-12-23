@@ -1,7 +1,7 @@
 {
   "name": "kb-assistant",
-  "solvers": ["ovos-solver-openai-plugin"],
-  "ovos-solver-openai-plugin": {
+  "handlers": ["ovos-chat-openai-plugin"],
+  "ovos-chat-openai-plugin": {
     "api_url": "https://llama.smartgic.io/v1",
     "model": "llama3.1:8b",
     "key": "sk-xxx"

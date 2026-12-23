@@ -22,5 +22,5 @@ python -m ovos_persona_server
 | --- | --- |
 | [`persona_rag.json`](persona_rag.json) | A persona whose chat backend is an OpenAI-compatible LLM |
 | [`rag_files_vector_stores.py`](rag_files_vector_stores.py) | Upload → vector store → search with the `openai` SDK |
-| [`rag_solver_plugin.py`](rag_solver_plugin.py) | Drive the whole RAG turn via `OpenAIRAGSolver` |
+| [`rag_memory_plugin.py`](rag_memory_plugin.py) | Answer from your documents with a persona that has `ovos-openai-rag-memory-plugin` |
 | [`embeddings_clients.py`](embeddings_clients.py) | The shared embeddings backend across vendor SDKs |
