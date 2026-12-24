@@ -147,8 +147,8 @@ def invoke_tool(tool_name: str, kwargs: Dict[str, Any],
         registry = get_flat_tool_registry()
     if tool_name not in registry:
         raise KeyError(f"Unknown tool: {tool_name!r}")
-    toolbox, _ = registry[tool_name]
-    result = toolbox.call_tool(tool_name.split("__", 1)[-1], kwargs)
+    toolbox, tool = registry[tool_name]
+    result = toolbox.call_tool(tool.name, kwargs)
     return result.model_dump(mode="json")
 
 
