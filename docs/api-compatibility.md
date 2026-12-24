@@ -1,7 +1,7 @@
 # API compatibility
 <!-- agent-hint
 covers: chat, generation, model and embedding routes of each vendor API, request fields, error codes, legacy paths
-source: ovos_persona_server/chat.py, ovos_persona_server/ollama.py, ovos_persona_server/anthropic.py, ovos_persona_server/gemini.py, ovos_persona_server/cohere.py, ovos_persona_server/huggingface_tgi.py, ovos_persona_server/aws_bedrock.py, ovos_persona_server/deprecated_routers.py
+source: ovos_persona_server/chat.py, ovos_persona_server/ollama.py, ovos_persona_server/anthropic.py, ovos_persona_server/gemini.py, ovos_persona_server/cohere.py, ovos_persona_server/huggingface_tgi.py, ovos_persona_server/aws_bedrock.py, ovos_persona_server/deprecated_routers.py, ovos_persona_server/schemas/openai_chat.py, ovos_persona_server/vector_stores.py
 generated: no
 verify: python3 docs/check_examples.py
 see: streaming.md, multi-persona.md, embeddings.md
@@ -16,7 +16,8 @@ This page tells a client writer what each API of the server accepts and returns.
 - With one persona, the server ignores the model name. With several, see [several personas](multi-persona.md).
 - Token counts in responses are word counts or fixed values, not model tokens.
 - Only the OpenAI chat route handles [tool calls](ai-agents.md#tool-calls-in-a-chat-request).
-- The client libraries of the vendors work with the base URLs in the [README](../README.md#apis).
+- The client libraries of the vendors work with the base URLs in the [README](../README.md#apis), for the routes on this page.
+- The `show` call of the `ollama` library is an exception. It sends POST, and the server accepts only GET.
 
 ## OpenAI
 
@@ -34,8 +35,16 @@ It accepts the roles `system`, `developer`, `user`, `assistant`, `tool` and `fun
 The `model` of a chat response is the persona name.
 
 Send message `content` as a string.
-With `stream` set to `false`, a list of content parts returns HTTP 500.
-A `null` content does the same, unless the request takes the [tool path](ai-agents.md#tool-calls-in-a-chat-request).
+A list of content parts in a message of a role other than `user` or `developer` returns HTTP 422.
+A `null` content in a role other than `assistant` or `function` also returns HTTP 422.
+
+With `stream` set to `false`, these requests return HTTP 500:
+
+- A list of content parts in a `user` or `developer` message.
+- A `null` content in an `assistant` or `function` message, unless the request takes the [tool path](ai-agents.md#tool-calls-in-a-chat-request).
+
+With `stream` and `stream_options.include_usage`, the same contents end the stream before its last chunk and `data: [DONE]`.
+The tool path does not do this.
 
 The completion route takes a string or a list of strings in `prompt`.
 A list of token numbers returns HTTP 500.
@@ -139,7 +148,7 @@ The server has no `converse-stream` route.
 
 | Status | Cause |
 | :--- | :--- |
-| 400 | An Ollama request has no messages or no prompt. |
+| 400 | The `messages` list or the `prompt` of an Ollama request is empty, or a vector store change has no fields. |
 | 404 | The model name is unknown and the server has several personas. |
 | 422 | The request body is not valid. |
 | 422 | No handler of the persona gave an answer. |
@@ -149,10 +158,12 @@ The server has no `converse-stream` route.
 | 500 | Another failure, for example in a memory plugin. |
 | 502 | The backend of a handler answered with an HTTP error on the OpenAI chat route. |
 
-A handler that fails inside the persona chain is logged, and the next handler runs.
+A handler that fails before it answers is logged, and the next handler runs.
 If none answers, the status is 422 and not 500.
 The 502 status comes from the tool path, where the server calls the chat engine directly.
-A stream reports an error [inside the stream](streaming.md#errors-in-a-stream).
+An error before the stream starts has the status of the table.
+This includes each error of the tool path.
+For a later error, see [errors in a stream](streaming.md#errors-in-a-stream).
 
 ## Legacy paths
 

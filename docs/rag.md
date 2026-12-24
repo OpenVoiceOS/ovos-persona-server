@@ -80,7 +80,9 @@ for hit in hits.data:
 - The file must be UTF-8 text. Other content returns HTTP 500, and the file gets the status `failed`.
 - The server cuts a file into chunks of 800 characters with an overlap of 400 characters. It stores `chunking_strategy` and does not apply it.
 - Adding the same file again returns the first entry.
-- Removing a file that has chunks returns HTTP 500.
+- Removing a file that has chunks from a store returns HTTP 500.
+- A delete of a store that has files returns HTTP 500. A delete of a file that is in a store does the same.
+- The failed delete of a store still removes the vector collection of that store.
 
 ## Search
 

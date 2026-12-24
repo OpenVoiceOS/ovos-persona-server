@@ -157,7 +157,7 @@ asyncio.run(main())
 
 The tool URLs in the manual use the address of the request.
 Behind a proxy, forward the `Host` header, or set the address with `GET /utcp?request_base_url=https://ai.example.org`.
-Uvicorn reads `X-Forwarded-Proto` only from `127.0.0.1`.
+By default, Uvicorn reads `X-Forwarded-Proto` only from a loopback address.
 For a proxy at another address, set `FORWARDED_ALLOW_IPS` to that address.
 
 ## Tool calls in a chat request

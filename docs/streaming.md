@@ -31,6 +31,7 @@ The first chunk has the role and an empty `content`.
 Each next chunk has a part of the answer in `delta.content`.
 The last chunk has `finish_reason` set to `stop`, and `data: [DONE]` follows.
 With `stream_options.include_usage`, the last chunk of a chat stream also has `usage`.
+A stream from the [tool path](ai-agents.md#tool-calls-in-a-chat-request) has no `usage`.
 
 A request that takes the [tool path](ai-agents.md#tool-calls-in-a-chat-request) gets its answer after the tool calls end.
 The server then sends the answer in one chunk for each line, or sends the `tool_calls` of the client tools.
@@ -71,7 +72,10 @@ The last chunk has `completionReason`.
 ## Errors in a stream
 
 The HTTP status is 200 when the stream starts.
-An error arrives as one more item, and the stream then ends.
+An error after that arrives as one more item, and the stream then ends.
+On the [tool path](ai-agents.md#tool-calls-in-a-chat-request), the tool calls end before the stream starts.
+A failure of the tool calls therefore gets an HTTP error status.
+When a handler fails in the middle of its answer, the stream ends with no error item, and the server logs the failure.
 
 | API | Error item |
 | :--- | :--- |

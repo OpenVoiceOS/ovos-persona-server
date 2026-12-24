@@ -1,7 +1,7 @@
 # Configuration
 <!-- agent-hint
 covers: command flags, persona file keys, environment variables, system prompt strategy, server memory, access control
-source: ovos_persona_server/__main__.py, ovos_persona_server/config.py, ovos_persona_server/system_prompt.py, ovos_persona_server/persona.py, ovos_persona_server/__init__.py
+source: ovos_persona_server/__main__.py, ovos_persona_server/config.py, ovos_persona_server/system_prompt.py, ovos_persona_server/persona.py, ovos_persona_server/__init__.py, ovos_persona_server/chat.py
 generated: no
 verify: python3 docs/check_examples.py
 see: multi-persona.md, api-compatibility.md
@@ -44,7 +44,7 @@ The server logs at debug level.
 
 | Key | Effect |
 | :--- | :--- |
-| `name` | The model id of the persona in every API. Without it, the file name is the id. |
+| `name` | The model id of the persona in every API. Without it, the id is the file name with its extension, or `persona` for the file of `PERSONA_PATH`. |
 | `handlers` | The handler plugins, in the order they run. The server also accepts the key `solvers`. |
 | a plugin name | The settings of that plugin. |
 | `description` | The text of the A2A agent card. |
@@ -133,7 +133,7 @@ The handler then applies its own rules.
 `ovos-chat-openai-plugin` has the setting `allow_system_prompts`, which is `false` by default.
 
 - With `false`, the plugin drops every system message and uses its own `system_prompt`. `replace` and `append` then have no effect.
-- With `true`, the plugin puts its own `system_prompt` in front of the system message of the server. With `ignore`, the model gets the persona prompt twice.
+- With `true`, the plugin puts its own `system_prompt` in front of the system message of the server. With `ignore` and `append`, the model gets the persona prompt twice. `replace` does the same when the client sends no system message.
 
 ## Server memory
 
@@ -147,6 +147,11 @@ The handler then applies its own rules.
 Any other value means `off`.
 With `transparent`, the system messages of the client do not reach the persona.
 `ovos-persona` gives each persona a short-term memory unless `memory_module` names another plugin.
+
+A chat request is an exception when it takes the [tool path](ai-agents.md#tool-calls-in-a-chat-request) and holds a message with the role `tool`.
+The server gives the messages of that request to the engine, adds no history and does not record the exchange.
+The [strategy for client system messages](#client-system-messages) applies as usual.
+Send the whole conversation in that request.
 
 The conversation key comes from the request.
 

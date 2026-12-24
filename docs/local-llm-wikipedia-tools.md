@@ -17,7 +17,7 @@ In this example a local model asks for a Wikipedia search, the persona server ru
 
 ## Steps
 
-1. Start llama.cpp with `--jinja`. It needs that flag to return `tool_calls`.
+1. Start llama.cpp with the Jinja template engine, because `tool_calls` need it. The flag `--jinja` turns it on.
 
    ```bash
    docker run -d --name llamacpp -p 8101:8080 \
