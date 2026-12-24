@@ -77,6 +77,12 @@ ovos-persona-server \
   --a2a-base-url http://localhost:8337/a2a
 ```
 
+Without a persona file, name the address of an OpenAI compatible LLM. The server does not start without a persona and without an address:
+
+```bash
+LLM_URL=http://localhost:11434/v1 LLM_MODEL=llama3.1:8b ovos-persona-server
+```
+
 The server binds to `0.0.0.0:8337` by default. Visit `http://localhost:8337/docs` for the interactive API reference (Swagger UI).
 
 ---
@@ -316,6 +322,9 @@ The server itself does not enforce authentication — deploy behind a reverse pr
 
 **`Failed to load persona` (500 on startup)**
 The persona JSON file was not found or is invalid. Check the `--persona` path and validate the JSON.
+
+**`no LLM is configured` on startup**
+The server has no persona file and no address. Set `--persona` (or `PERSONA_PATH`), or set `LLM_URL`.
 
 **`404 model_not_found` on chat requests**
 Several personas are loaded and the `model` you sent is not one of them. `GET /openai/v1/models` lists the valid names. See [docs/multi-persona.md](docs/multi-persona.md).
