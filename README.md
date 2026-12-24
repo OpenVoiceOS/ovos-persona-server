@@ -83,6 +83,8 @@ Without a persona file, name the address of an OpenAI compatible LLM. The server
 LLM_URL=http://localhost:11434/v1 LLM_MODEL=llama3.1:8b ovos-persona-server
 ```
 
+Another engine, set in `SOLVER_PLUGIN`, starts without an address. An OpenAI-type engine then uses `https://api.openai.com/v1`.
+
 The server binds to `0.0.0.0:8337` by default. Visit `http://localhost:8337/docs` for the interactive API reference (Swagger UI).
 
 ---
