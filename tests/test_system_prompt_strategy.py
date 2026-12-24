@@ -166,3 +166,35 @@ def test_text_path_default_ignores_client_system(monkeypatch):
         "messages": [{"role": "system", "content": CLIENT_SP}, {"role": "user", "content": "hi"}],
     })
     assert _captured_systems(persona) == [PERSONA_SP]
+
+
+# --- an engine that adds its own prompt to the system message ---------------
+
+def _sent_to_the_model(strategy, messages, **engine_config):
+    """The system messages that the OpenAI chat engine sends for a request."""
+    from ovos_openai_plugin.chat import OpenAIChatEngine
+    from ovos_plugin_manager.templates.agents import AgentMessage, MessageRole
+
+    engine = OpenAIChatEngine({"model": "m", "system_prompt": PERSONA_SP, **engine_config})
+    persona = _persona(strategy)
+    persona.solvers.modules = [engine]
+    resolved = apply_system_prompt_strategy(persona, messages)
+    sent = engine.validate_messages(
+        [AgentMessage(MessageRole(m["role"]), m["content"]) for m in resolved])
+    return [m.content for m in sent if m.role == MessageRole.SYSTEM]
+
+
+REQUEST = [{"role": "system", "content": CLIENT_SP}, {"role": "user", "content": "hi"}]
+
+
+def test_ignore_sends_the_persona_prompt_once():
+    assert _sent_to_the_model("ignore", REQUEST, allow_system_prompts=True) == [PERSONA_SP]
+
+
+def test_append_sends_the_persona_prompt_once():
+    assert _sent_to_the_model("append", REQUEST, allow_system_prompts=True) == \
+        [f"{PERSONA_SP}\n{CLIENT_SP}"]
+
+
+def test_an_engine_that_drops_system_messages_still_sends_the_persona_prompt():
+    assert _sent_to_the_model("ignore", REQUEST) == [PERSONA_SP]
