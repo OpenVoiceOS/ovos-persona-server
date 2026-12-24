@@ -77,6 +77,21 @@ def persona_system_prompt(persona: Any) -> Optional[str]:
     return None
 
 
+def engine_adds_persona_prompt(persona: Any) -> bool:
+    """True when the primary solver puts its own prompt before a system message.
+
+    A chat engine with ``allow_system_prompts`` merges its ``system_prompt``
+    with the system message that it gets.
+    """
+    try:
+        engine = persona.solvers.modules[0]
+    except (AttributeError, IndexError, TypeError):
+        return False
+    # solver plugins are not required to have these attributes
+    return (getattr(engine, "allow_system", False) is True
+            and bool(getattr(engine, "system_prompt", None)))
+
+
 def apply_system_prompt_strategy(
         persona: Any,
         messages: List[Dict[str, Any]],
@@ -87,7 +102,8 @@ def apply_system_prompt_strategy(
     Any client-supplied ``system`` messages are pulled out (and concatenated,
     in order, when there is more than one).  The resolved system prompt is
     placed as a single leading system message and the non-system turns follow
-    unchanged.  When the resolved prompt is empty no system message is added
+    unchanged.  The persona's prompt is left out when its engine adds it (see
+    ``engine_adds_persona_prompt``).  When the resolved prompt is empty no system message is added
     (leaving the downstream solver free to inject its own default, preserving
     current behaviour).
 
@@ -103,7 +119,7 @@ def apply_system_prompt_strategy(
     if strategy not in VALID_STRATEGIES:
         strategy = DEFAULT_STRATEGY
 
-    persona_sp = persona_system_prompt(persona)
+    persona_sp = None if engine_adds_persona_prompt(persona) else persona_system_prompt(persona)
 
     client_systems: List[str] = []
     body: List[Dict[str, Any]] = []

@@ -46,6 +46,12 @@ to `true` to merge the client's prompt keeps receiving nothing under the default
 `ignore`. Such a persona wants `append`, which reproduces that merge at the server
 level: persona prompt first, client's after it.
 
+An engine with `allow_system_prompts` puts its own `system_prompt` before each system
+message that it gets. For such an engine, the server leaves the persona's prompt out, so
+the model gets it once. With `replace`, the engine still adds its own prompt before the
+client's message. To send only the client's message, set `system_prompt` in the persona
+and not in the section of the engine.
+
 **Response schema**:
 ```json
 {
