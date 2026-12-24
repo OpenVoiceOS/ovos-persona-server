@@ -286,7 +286,7 @@ Focus on the most important information.
         if not self.persona:
             self.llm_name = self.llm_name or os.environ.get('PERSONA_NAME', "OpenVoiceOS")
             self.llm_solver = self.llm_solver or os.environ.get('SOLVER_PLUGIN', DEFAULT_SOLVER)
-            self.llm_url = self.llm_url or os.environ.get('LLM_URL', self.openai_url)
+            self.llm_url = self.llm_url or os.environ.get('LLM_URL') or self.openai_url
             self.llm_model = self.llm_model or os.environ.get('LLM_MODEL', self.openai_model)
             self.llm_key = self.llm_key or os.environ.get('LLM_KEY', self.openai_key)
             self.llm_system_prompt = self.llm_system_prompt or os.environ.get('LLM_SYSTEM_PROMPT',
