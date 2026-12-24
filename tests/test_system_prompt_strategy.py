@@ -1,6 +1,7 @@
 """Tests for the client system-prompt strategies (ignore | replace | append)."""
 import types
 
+import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
@@ -198,3 +199,62 @@ def test_append_sends_the_persona_prompt_once():
 
 def test_an_engine_that_drops_system_messages_still_sends_the_persona_prompt():
     assert _sent_to_the_model("ignore", REQUEST) == [PERSONA_SP]
+
+
+# --- a persona with two engines ---------------------------------------------
+
+def _two_engines(first_config, strategy="ignore"):
+    """A persona whose first engine cannot answer, and the engine that answers.
+
+    The first engine adds the persona's prompt itself. The second one accepts
+    system messages and has no prompt of its own.
+    """
+    from ovos_openai_plugin.chat import OpenAIChatEngine
+    from ovos_persona.solvers import QuestionSolversService
+    from ovos_plugin_manager.templates.agents import AgentMessage, MessageRole
+
+    class Unavailable(OpenAIChatEngine):
+        supports_tools = False
+
+        def continue_chat(self, messages, **kwargs):
+            raise ConnectionError("no route to host")
+
+    class Answers(OpenAIChatEngine):
+        supports_tools = True
+
+        def continue_chat(self, messages, **kwargs):
+            self.sent = self.validate_messages(list(messages))
+            return AgentMessage(MessageRole.ASSISTANT, "ok")
+
+    first = Unavailable({"model": "m", "allow_system_prompts": True, **first_config})
+    second = Answers({"model": "m", "allow_system_prompts": True})
+    persona = _RecordingPersona(strategy)
+    persona.solvers = QuestionSolversService.__new__(QuestionSolversService)
+    persona.solvers.loaded_modules = {"first": first, "second": second}
+    persona.solvers.sort_order = ["first", "second"]
+    persona.chat = lambda messages, sess=None: persona.solvers.chat_completion(messages)
+    return persona, second
+
+
+@pytest.mark.parametrize("extra", [
+    {},  # the first engine fails, and the second one answers
+    {"tools": [{"type": "function", "function": {"name": "calc", "parameters": {"type": "object", "properties": {}}}}]},
+], ids=["first engine fails", "tool request"])
+def test_the_second_engine_gets_the_persona_prompt(extra):
+    persona, second = _two_engines({"system_prompt": PERSONA_SP})
+    r = _app(persona).post("/openai/v1/chat/completions",
+                           json={"model": "rec", "messages": REQUEST, **extra})
+    assert r.status_code == 200, r.text
+    assert [m.content for m in second.sent if m.role.value == "system"] == [PERSONA_SP]
+
+
+def test_the_prompt_is_left_out_when_every_engine_adds_it():
+    persona, second = _two_engines({"system_prompt": PERSONA_SP})
+    second.system_prompt = PERSONA_SP
+    assert _systems(apply_system_prompt_strategy(persona, REQUEST)) == []
+
+
+def test_an_engine_with_another_prompt_gets_the_persona_prompt():
+    persona, second = _two_engines({"system_prompt": PERSONA_SP})
+    second.system_prompt = "ANOTHER-PROMPT"
+    assert _systems(apply_system_prompt_strategy(persona, REQUEST)) == [PERSONA_SP]
