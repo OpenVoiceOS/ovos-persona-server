@@ -63,7 +63,7 @@ All driven by environment variables (see [`config.py`](../ovos_persona_server/co
 | `EMBEDDINGS_MODEL` | model the embedder should load | — |
 | `EMBEDDINGS_DB_PLUGIN` | vector-store backend plugin | `ovos-chromadb-embeddings-plugin` |
 | `EMBEDDINGS_URL` / `EMBEDDINGS_KEY` | remote embeddings service (OpenAI-compatible plugins) | — |
-| `FILE_STORAGE_PATH` | directory for the SQLite DB, uploads, and vector DB | `~/.local/share/ovos_persona_server` |
+| `FILE_STORAGE_PATH` | directory for the SQLite DB, uploads, and vector DB | `~/.cache/ovos-persona-server/files` |
 
 Install the RAG plugin stack:
 

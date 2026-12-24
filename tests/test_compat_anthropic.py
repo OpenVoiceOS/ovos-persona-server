@@ -316,3 +316,25 @@ class TestAnthropicErrorPaths:
         client = TestClient(app, raise_server_exceptions=False)
         resp = client.post("/anthropic/v1/messages", json=_VALID_BODY)
         assert resp.status_code == 500
+
+
+class TestAnthropicStreamIsJson:
+    """Each ``data:`` line of a stream is one JSON object, whatever text it carries."""
+
+    def _events(self, body, error=None):
+        app, persona = _make_app()
+        if error is not None:
+            persona.stream.side_effect = error
+        resp = TestClient(app).post("/anthropic/v1/messages", json={**body, "stream": True})
+        return [json.loads(line[len("data: "):])
+                for line in resp.text.splitlines() if line.startswith("data: ")]
+
+    def test_error_text_with_quotes_and_a_new_line(self):
+        text = 'model "x" not found\ntry again'
+        events = self._events(_VALID_BODY, error=RuntimeError(text))
+        assert events[-1]["type"] == "error"
+        assert text in events[-1]["error"]["message"]
+
+    def test_model_name_with_quotes(self):
+        events = self._events({**_VALID_BODY, "model": 'my "best" model'})
+        assert events[0]["message"]["model"] == 'my "best" model'

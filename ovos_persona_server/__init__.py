@@ -110,7 +110,9 @@ def create_persona_app(persona_path: Optional[str] = None,
         # (Settings.persona_config also honors the PERSONA_PATH env var) — this is
         # the behavior the config docstrings describe.
         from ovos_persona_server.config import Settings
-        config = Settings().persona_config
+        settings = Settings()
+        settings.require_backend()
+        config = settings.persona_config
         config["name"] = config.get("name") or "persona"
         loaded = [Persona(config["name"], config)]
 

@@ -90,7 +90,7 @@ async def create_message(
             f"event: message_start\ndata: {{\"type\":\"message_start\","
             f"\"message\":{{\"id\":\"{msg_id}\",\"type\":\"message\","
             f"\"role\":\"assistant\",\"content\":[],"
-            f"\"model\":\"{request.model}\",\"stop_reason\":null,"
+            f"\"model\":{json.dumps(request.model)},\"stop_reason\":null,"
             f"\"usage\":{{\"input_tokens\":0,\"output_tokens\":0}}}}}}\n\n"
         )
         yield (
@@ -108,7 +108,8 @@ async def create_message(
                     })
                     yield f"event: content_block_delta\ndata: {delta}\n\n"
         except Exception as exc:
-            yield f"event: error\ndata: {{\"type\":\"error\",\"error\":{{\"message\":\"{exc}\"}}}}\n\n"
+            error = json.dumps({"type": "error", "error": {"message": str(exc)}})
+            yield f"event: error\ndata: {error}\n\n"
             return
 
         yield "event: content_block_stop\ndata: {\"type\":\"content_block_stop\",\"index\":0}\n\n"

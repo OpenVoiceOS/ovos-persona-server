@@ -355,3 +355,31 @@ class TestNoneRegistryFallbacks:
         # Tools should still be accessible (loaded by __init__ before refresh)
         # At minimum, the call must not raise.
         assert isinstance(registry, dict)
+
+
+class DunderToolBox(FakeToolBox):
+    """A toolbox whose tool name has the separator of qualified names in it."""
+
+    def discover_tools(self) -> List[AgentTool]:
+        return [AgentTool(
+            name="mail__send",
+            description="Send a mail.",
+            argument_schema=EchoArgs,
+            output_schema=EchoOutput,
+            tool_call=lambda args: EchoOutput(echo=args.message),
+        )]
+
+
+@pytest.mark.parametrize("plugins", [
+    {"one": DunderToolBox},
+    {"one": DunderToolBox, "two": type("OtherToolBox", (DunderToolBox,), {
+        "__init__": lambda self, config=None, bus=None: ToolBox.__init__(
+            self, toolbox_id="other__box", config=config, bus=bus)})},
+])
+def test_a_tool_name_with_a_double_underscore_can_be_called(plugins):
+    from ovos_persona_server.tools import get_flat_tool_registry, invoke_tool
+    with patch("ovos_persona_server.tools.find_plugins", return_value=plugins):
+        registry = get_flat_tool_registry()
+    assert len(registry) == len(plugins)
+    for name in registry:
+        assert invoke_tool(name, {"message": "hello"}, registry=registry) == {"echo": "hello"}

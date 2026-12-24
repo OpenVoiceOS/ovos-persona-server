@@ -16,14 +16,17 @@ from dotenv import load_dotenv
 # Load .env file automatically
 load_dotenv()
 
+DEFAULT_SOLVER = "ovos-chat-openai-plugin"
+PUBLIC_OPENAI_URL = "https://llama.smartgic.io/v1"
+
 
 @dataclass
 class Settings:
     """
     Manages configuration settings for the Persona Server.
 
-    If a persona is not provided, it defaults to a configuration using
-    `https://llama.smartgic.io` as the OpenAI compatible API endpoint.
+    Without a persona file, the LLM settings make the persona. The default
+    engine then needs a URL, in LLM_URL or OPENAI_URL.
 
     Attributes:
         persona (str): Path to the persona JSON file. Defaults to an empty string,
@@ -62,9 +65,9 @@ class Settings:
                                      Defaults to "disk".
         openai_key (str): API key for OpenAI compatible services. Defaults to "sk-xxx",
                           loaded from OPENAI_KEY environment variable.
-        openai_url (str): URL for OpenAI compatible services. Defaults to
-                          "https://llama.smartgic.io/v1", loaded from OPENAI_URL
-                          environment variable.
+        openai_url (Optional[str]): URL for OpenAI compatible services, loaded from
+                          OPENAI_URL environment variable. The summarizer and the embeddings
+                          use "https://llama.smartgic.io/v1" without it.
         openai_model (Optional[str]): Default model name for OpenAI compatible services.
                                       Defaults to "llama3.1:8b", loaded from OPENAI_MODEL
                                       environment variable.
@@ -77,7 +80,7 @@ class Settings:
         llm_system_prompt (Optional[str]): The system prompt for the LLM. Loaded from
                                            LLM_SYSTEM_PROMPT environment variable.
         llm_url (Optional[str]): URL for a remote LLM service. Loaded from LLM_URL
-                                 environment variable.
+                                 environment variable, or else from OPENAI_URL.
         llm_key (Optional[str]): API key for a remote LLM service. Loaded from LLM_KEY
                                  environment variable.
         text_embeddings_plugin (str): The name of the text embeddings plugin to load.
@@ -130,7 +133,7 @@ class Settings:
         "~/.cache/ovos-persona-server/files")))
     file_storage_strategy: str = field(default_factory=lambda: os.environ.get('FILE_STORAGE_STRATEGY', 'disk'))
     openai_key: str = field(default_factory=lambda: os.environ.get('OPENAI_KEY', "sk-xxx"))
-    openai_url: str = field(default_factory=lambda: os.environ.get('OPENAI_URL', "https://llama.smartgic.io/v1"))
+    openai_url: Optional[str] = field(default_factory=lambda: os.environ.get('OPENAI_URL'))
     openai_model: Optional[str] = os.environ.get('OPENAI_MODEL', "llama3.1:8b")
     llm_solver: Optional[str] = os.environ.get('SOLVER_PLUGIN')
     llm_name: Optional[str] = os.environ.get('PERSONA_NAME')
@@ -174,19 +177,30 @@ class Settings:
         if self.persona:
             with open(self.persona, "r", encoding="utf-8") as f:
                 return json.load(f)
+        solver_config = {
+            "key": self.llm_key or self.openai_key,
+            "model": self.llm_model or self.openai_model,
+            "system_prompt": self.llm_system_prompt
+        }
+        if self.llm_url:
+            solver_config["api_url"] = self.llm_url
         return {
             "name": self.llm_name,
             "system_prompt_strategy": self.system_prompt_strategy,
             "solvers": [
                 self.llm_solver
             ],
-            self.llm_solver: {
-                "api_url": self.llm_url or self.openai_url,
-                "key": self.llm_key or self.openai_key,
-                "model": self.llm_model or self.openai_model,
-                "system_prompt": self.llm_system_prompt
-            }
+            self.llm_solver: solver_config
         }
+
+    def require_backend(self) -> None:
+        """Raise ValueError when no persona and no URL say which LLM answers."""
+        if self.persona or self.llm_url or self.llm_solver != DEFAULT_SOLVER:
+            return
+        raise ValueError(
+            "no LLM is configured: name a persona file with --persona or PERSONA_PATH, "
+            "or set LLM_URL to an OpenAI compatible address. Example: "
+            "LLM_URL=http://localhost:11434/v1 ovos-persona-server")
 
     @property
     def reranker_config(self) -> Dict[str, Any]:
@@ -220,7 +234,7 @@ Focus on the most important information.
 """
             return {
                 "key": self.summarizer_key or self.openai_key,
-                "api_url": self.summarizer_url or self.openai_url,
+                "api_url": self.summarizer_url or self.openai_url or PUBLIC_OPENAI_URL,
                 "model": self.summarizer_model or self.openai_model,
                 "system_prompt": self.summarizer_prompt or default_prompt
             }
@@ -245,7 +259,7 @@ Focus on the most important information.
             return cfg
         return {
             "key": self.embeddings_key or self.openai_key,
-            "api_url": self.embeddings_url or self.openai_url,
+            "api_url": self.embeddings_url or self.openai_url or PUBLIC_OPENAI_URL,
             "model": self.embeddings_model or self.openai_model
         }
 
@@ -271,8 +285,8 @@ Focus on the most important information.
         """
         if not self.persona:
             self.llm_name = self.llm_name or os.environ.get('PERSONA_NAME', "OpenVoiceOS")
-            self.llm_solver = self.llm_solver or os.environ.get('SOLVER_PLUGIN', "ovos-solver-openai-plugin")
-            self.llm_url = self.llm_url or os.environ.get('LLM_URL', self.openai_url)
+            self.llm_solver = self.llm_solver or os.environ.get('SOLVER_PLUGIN', DEFAULT_SOLVER)
+            self.llm_url = self.llm_url or os.environ.get('LLM_URL') or self.openai_url
             self.llm_model = self.llm_model or os.environ.get('LLM_MODEL', self.openai_model)
             self.llm_key = self.llm_key or os.environ.get('LLM_KEY', self.openai_key)
             self.llm_system_prompt = self.llm_system_prompt or os.environ.get('LLM_SYSTEM_PROMPT',
