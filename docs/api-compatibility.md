@@ -149,12 +149,12 @@ The server has no `converse-stream` route.
 | Status | Cause |
 | :--- | :--- |
 | 400 | The `messages` list or the `prompt` of an Ollama request is empty, or a vector store change has no fields. |
-| 404 | The model name is unknown and the server has several personas. |
+| 404 | The model name is unknown and the server has several personas, a file or vector store id is unknown, or a store does not hold the file. |
 | 422 | The request body is not valid. |
 | 422 | No handler of the persona gave an answer. |
 | 422 | The server cannot do what `tool_choice` asks. |
 | 501 | The request has `tools` and the persona has no tool-capable chat engine. |
-| 501 | No embeddings backend is available. |
+| 501 | An embedding route has no embeddings backend. |
 | 500 | Another failure, for example in a memory plugin. |
 | 502 | The backend of a handler answered with an HTTP error on the OpenAI chat route. |
 

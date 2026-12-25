@@ -153,6 +153,9 @@ The server gives the messages of that request to the engine, adds no history and
 The [strategy for client system messages](#client-system-messages) applies as usual.
 Send the whole conversation in that request.
 
+The server also does not record an answer that has `tool_calls`, such as a [call of a client tool](ai-agents.md#tool-calls-in-a-chat-request).
+The history then holds neither the question nor the final answer of that exchange.
+
 The conversation key comes from the request.
 
 - The OpenAI routes use the `user` field.

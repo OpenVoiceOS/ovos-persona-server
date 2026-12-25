@@ -74,8 +74,9 @@ for hit in hits.data:
 
 ## Stores
 
+- Always send `name` in a create request. Without it, the server saves the store and returns HTTP 500. The route that lists the stores then returns HTTP 500 too. A change request that sets `name` to `null` has the same result.
 - A create request ignores `file_ids`. Add each file with the files route of the store.
-- The server stores `expires_after` but does not delete an expired store.
+- The server stores `expires_after` but does not delete an expired store. The object needs `anchor` and `minutes`. The OpenAI form, with `days`, returns HTTP 422.
 - Adding a file is synchronous. The response arrives when the file is indexed.
 - The file must be UTF-8 text. Other content returns HTTP 500, and the file gets the status `failed`.
 - The server cuts a file into chunks of 800 characters with an overlap of 400 characters. It stores `chunking_strategy` and does not apply it.
@@ -87,7 +88,7 @@ for hit in hits.data:
 ## Search
 
 - `query` is required. `max_num_results` is 20 unless you set it, and 50 is the limit.
-- `filters`, `ranking_options` and `rewrite_query` are ignored.
+- The server does not apply `filters`, `ranking_options` or `rewrite_query`. Do not send `filters`: a filter in the OpenAI format returns HTTP 422. The ranker names `none` and `default-2024-11-15` also return HTTP 422.
 - The server does not rerank the results. See [issue 168](https://github.com/OpenVoiceOS/ovos-persona-server/issues/168).
 - `score` is the number that the database plugin returns. The default plugin returns a distance, so a lower number is a better match. See [issue 167](https://github.com/OpenVoiceOS/ovos-persona-server/issues/167).
 

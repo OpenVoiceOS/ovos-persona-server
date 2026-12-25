@@ -39,7 +39,9 @@ See [issue 169](https://github.com/OpenVoiceOS/ovos-persona-server/issues/169).
 
 When the plugin does not load, the embedding routes use a handler of the default persona that has `get_embeddings`.
 When there is none, the routes return HTTP 501.
-The vector store routes have no fallback and need the plugin.
+The vector store routes have no fallback.
+When the plugin does not load, some of them return HTTP 500.
+These are the routes that create, delete or search a store, and the routes that add a file to a store or remove it.
 
 ## Client example
 

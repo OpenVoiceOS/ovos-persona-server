@@ -170,6 +170,8 @@ The path is active when such a handler exists and the request has `tools`, or a 
 - The server offers the client tools and the toolbox tools together.
 - The server runs a toolbox tool itself and gives the result back to the model, for up to 5 rounds.
 - The server returns a call of a client tool with `finish_reason` set to `tool_calls`. The client runs it.
+- When one answer calls a client tool and a toolbox tool, the server runs neither and returns both calls.
+- When the model still calls a toolbox tool in the fifth round, the server runs it and returns that last answer with its `tool_calls`.
 - When a client tool has the name of a toolbox tool, the toolbox tool wins.
 
 On this path, only that one handler answers.

@@ -34,7 +34,7 @@ With `stream_options.include_usage`, the last chunk of a chat stream also has `u
 A stream from the [tool path](ai-agents.md#tool-calls-in-a-chat-request) has no `usage`.
 
 A request that takes the [tool path](ai-agents.md#tool-calls-in-a-chat-request) gets its answer after the tool calls end.
-The server then sends the answer in one chunk for each line, or sends the `tool_calls` of the client tools.
+The server then sends the answer in one chunk for each line, or sends the `tool_calls` of the answer.
 
 The completion route sends `text_completion` objects with the text in `choices[0].text`.
 

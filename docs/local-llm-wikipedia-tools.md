@@ -60,7 +60,8 @@ In this example a local model asks for a Wikipedia search, the persona server ru
           "messages": [{"role": "user", "content": "Which river does the Vasco da Gama Bridge cross?"}]}'
    ```
 
-The client sees the answer and no tool call.
+The client gets the answer and no tool call.
+The exception is a model that still calls the tool in the [fifth round](ai-agents.md#tool-calls-in-a-chat-request).
 
 ## Why the persona sets these values
 
