@@ -1,68 +1,133 @@
-# Persona Server
+# ovos-persona-server
+<!-- agent-hint
+covers: what the server does, install, quickstart, the APIs it serves, links into docs/
+source: ovos_persona_server/__init__.py, ovos_persona_server/__main__.py, ovos_persona_server/persona.py, pyproject.toml
+generated: no
+verify: python3 docs/check_examples.py
+see: docs/index.md
+-->
 
-## Running
+This HTTP server publishes [OpenVoiceOS](https://openvoiceos.org) personas behind the APIs of common LLM vendors.
+A client that speaks the OpenAI, Ollama, Anthropic, Gemini, Cohere, Hugging Face TGI or AWS Bedrock API can talk to a persona.
+An A2A agent can talk to it too.
 
-`$ ovos-persona-server --persona rivescript_bot.json`
+A persona is a JSON file that names a chain of handler plugins.
+The handlers run in order until one of them answers.
+A handler can be an LLM engine or a retrieval plugin such as Wikipedia.
+The [personas page of the manual](https://openvoiceos.github.io/beta-technical-manual/personas/) describes the persona file.
 
-## Personas
+## Install
 
-personas don't need to use LLMs, you don't need a beefy GPU to use ovos-persona, find solver plugins [here](https://github.com/OpenVoiceOS?q=solver&type=all)
-
-some repos and skills also provide solvers, such as ovos-classifiers (wordnet), skill-ddg, skill-wikipedia and skill-wolfie
-
+```bash
+uv pip install --prerelease=allow ovos-persona-server
 ```
+
+These pages describe features that the prereleases on PyPI have and the stable release does not, so allow prereleases.
+
+## Quickstart
+
+Save this file as `assistant.json`.
+Set `api_url` and `model` for your OpenAI-compatible endpoint.
+
+```json
 {
-  "name": "OldSchoolBot",
-  "solvers": [
-    "ovos-solver-wikipedia-plugin",
-    "ovos-solver-ddg-plugin",
-    "ovos-solver-plugin-wolfram-alpha",
-    "ovos-solver-wordnet-plugin",
-    "ovos-solver-rivescript-plugin",
-    "ovos-solver-failure-plugin"
-  ],
-  "ovos-solver-plugin-wolfram-alpha": {"appid": "Y7353-9HQAAL8KKA"}
+  "name": "assistant",
+  "handlers": ["ovos-chat-openai-plugin"],
+  "ovos-chat-openai-plugin": {
+    "api_url": "http://localhost:11434/v1",
+    "key": "sk-none",
+    "model": "<model name>"
+  }
 }
 ```
 
-this persona would search ddg api / wikipedia for "what is"/"tell me about" questions,
-falling back to wordnet when offline for dictionary look up,
-and finally rivescript for general chitchat,
-we also add the failure solver to be sure the persona always says something
+The package of `ovos-chat-openai-plugin` is a dependency of the server.
+Start the server.
 
-wolfram alpha illustrates how to pass solver configs, it has a requirement for an API key
-
-search/knowledge base solvers can be used together with LLM solvers to ensure factual answers and act as a tool/internet access layer,
-in the example above you would typically replace rivescript with a LLM.
-
-Some solvers may also use other solvers internally, such as a [MOS (Mixture Of Solvers)](https://github.com/TigreGotico/ovos-MoS)
-
-## Client side usage
-
-OpenAI compatible API, for usage with OVOS see [ovos-solver-plugin-openai-persona](https://github.com/OpenVoiceOS/ovos-solver-plugin-openai-persona)
-
-```python
-import openai
-
-openai.api_key = ""
-openai.api_base = "http://localhost:8337"
-
-# NOTE - most solvers don't support a chat history,
-#  only last message in messages list is considered
-chat_completion = openai.ChatCompletion.create(
-    model="",  # individual personas might support this, passed under context
-    messages=[{"role": "user", "content": "tell me a joke"}],
-    stream=False,
-)
-
-if isinstance(chat_completion, dict):
-    # not stream
-    print(chat_completion.choices[0].message.content)
-else:
-    # stream
-    for token in chat_completion:
-        content = token["choices"][0]["delta"].get("content")
-        if content != None:
-            print(content, end="", flush=True)
-
+```bash
+ovos-persona-server --persona assistant.json
 ```
+
+It listens on `0.0.0.0:8337`.
+Ask for the model list and send a chat request.
+
+```bash
+curl -s http://localhost:8337/openai/v1/models
+
+curl -s http://localhost:8337/openai/v1/chat/completions \
+  -H 'Content-Type: application/json' \
+  -d '{"model": "assistant", "messages": [{"role": "user", "content": "hello"}]}'
+```
+
+The first command returns one entry for each persona.
+The `id` of the entry is the persona name, and `owned_by` is `ovos`.
+
+The server has no authentication.
+Read [access control](docs/configuration.md#access-control) before you open the port to a network.
+
+## APIs
+
+Give your client the base URL of its API.
+
+| API | Base URL |
+| :--- | :--- |
+| OpenAI | `http://localhost:8337/openai/v1` |
+| Ollama | `http://localhost:8337/ollama` |
+| Anthropic | `http://localhost:8337/anthropic` |
+| Google Gemini | `http://localhost:8337/gemini` |
+| Cohere | `http://localhost:8337/cohere` |
+| Hugging Face TGI | `http://localhost:8337/tgi` |
+| AWS Bedrock | `http://localhost:8337/bedrock` |
+| A2A | `http://localhost:8337/a2a` |
+
+The server also serves the OpenAI Files and Vector Stores APIs, and one embeddings backend for every vendor API that has embeddings.
+FastAPI serves an interactive route list at `http://localhost:8337/docs`.
+
+## A2A endpoint
+
+Install the `a2a` extra and give the public URL of the endpoint.
+
+```bash
+uv pip install --prerelease=allow 'ovos-persona-server[a2a]'
+ovos-persona-server --persona assistant.json --a2a-base-url http://localhost:8337/a2a
+```
+
+See [A2A](docs/a2a.md).
+
+## AI agent integration
+
+Each installed toolbox plugin gives the server tools.
+The server publishes them over UTCP at `/utcp`, and over MCP with the `mcp` extra.
+A persona with a tool-capable chat engine can also call them.
+
+```bash
+uv pip install --prerelease=allow 'ovos-persona-server[mcp]' ovos-wikipedia-plugin
+ovos-persona-server --persona assistant.json --mcp
+```
+
+See [AI agents](docs/ai-agents.md).
+
+## Documentation
+
+| Page | What you get there |
+| :--- | :--- |
+| [Documentation index](docs/index.md) | All pages in reading order |
+| [Configuration](docs/configuration.md) | Command flags, persona files and environment variables |
+| [API compatibility](docs/api-compatibility.md) | Routes and behaviour of each vendor API |
+| [Persona Server in the OVOS manual](https://openvoiceos.github.io/beta-technical-manual/persona-server/) | The server in the OpenVoiceOS technical manual |
+
+## Credits
+
+[TigreGótico](https://tigregotico.pt) develops this server for [OpenVoiceOS](https://openvoiceos.org).
+
+[![NGI0 Commons Fund](./ngi.png)](https://nlnet.nl/project/OpenVoiceOS)
+
+This project was funded through the [NGI0 Commons Fund](https://nlnet.nl/commonsfund),
+a fund established by [NLnet](https://nlnet.nl) with financial support from the
+European Commission's [Next Generation Internet](https://ngi.eu) programme, under
+the aegis of [DG Communications Networks, Content and Technology](https://commission.europa.eu/about-european-commission/departments-and-executive-agencies/communications-networks-content-and-technology_en)
+under grant agreement No [101135429](https://cordis.europa.eu/project/id/101135429).
+
+## License
+
+[Apache-2.0](LICENSE)
