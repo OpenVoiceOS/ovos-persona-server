@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.18.13a3](https://github.com/OpenVoiceOS/ovos-persona-server/tree/0.18.13a3) (2026-12-26)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-persona-server/compare/0.18.13a2...0.18.13a3)
+
+**Merged pull requests:**
+
+- docs: rewrite the README and add a docs folder [\#171](https://github.com/OpenVoiceOS/ovos-persona-server/pull/171) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.18.13a2](https://github.com/OpenVoiceOS/ovos-persona-server/tree/0.18.13a2) (2026-12-23)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-persona-server/compare/0.18.13a1...0.18.13a2)
@@ -358,10 +366,6 @@
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-persona-server/compare/0.13.3a2...0.13.4a1)
 
-**Merged pull requests:**
-
-- fix: loader never passes toolbox\_id; plugins own their id [\#60](https://github.com/OpenVoiceOS/ovos-persona-server/pull/60) ([JarbasAl](https://github.com/JarbasAl))
-
 ## [0.13.3a2](https://github.com/OpenVoiceOS/ovos-persona-server/tree/0.13.3a2) (2026-08-03)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-persona-server/compare/0.13.3a1...0.13.3a2)
@@ -382,10 +386,6 @@
 ## [0.13.2a1](https://github.com/OpenVoiceOS/ovos-persona-server/tree/0.13.2a1) (2026-07-23)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-persona-server/compare/0.13.1a1...0.13.2a1)
-
-**Merged pull requests:**
-
-- fix\(deps\): pin mcp\<2.0.0 [\#61](https://github.com/OpenVoiceOS/ovos-persona-server/pull/61) ([JarbasAl](https://github.com/JarbasAl))
 
 ## [0.13.1a1](https://github.com/OpenVoiceOS/ovos-persona-server/tree/0.13.1a1) (2026-06-20)
 
