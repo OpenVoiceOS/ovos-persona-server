@@ -74,7 +74,8 @@ The last chunk has `completionReason`.
 The HTTP status is 200 when the stream starts.
 An error after that arrives as one more item, and the stream then ends.
 On the [tool path](ai-agents.md#tool-calls-in-a-chat-request), the tool calls end before the stream starts.
-A failure of the tool calls therefore gets an HTTP error status.
+A failure of the chat engine therefore gets an HTTP error status.
+A toolbox tool that fails causes no HTTP error. The server gives the error to the model as the tool result.
 When a handler fails in the middle of its answer, the stream ends with no error item, and the server logs the failure.
 
 | API | Error item |

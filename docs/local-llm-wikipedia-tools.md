@@ -75,7 +75,7 @@ The chat settings are under `ovos-chat-openai-plugin`, not under the package nam
 
 A good answer does not prove that the model used the tool.
 
-- One client request makes two calls to the model when a tool runs. Count them in the llama.cpp log.
+- One client request makes at least two calls to the model when a tool runs, and at most five. Count them in the llama.cpp log.
 - A server without `ovos-wikipedia-plugin` gives a control answer for the same question.
 - `GET /utcp` lists the tools that the server loaded. An empty list means that the toolbox did not load.
 

@@ -148,7 +148,7 @@ The server has no `converse-stream` route.
 
 | Status | Cause |
 | :--- | :--- |
-| 400 | The `messages` list or the `prompt` of an Ollama request is empty, or a vector store change has no fields. |
+| 400 | The `messages` list or the `prompt` of an Ollama request is empty, an OpenAI completion request has no `prompt`, or a vector store change has no fields. |
 | 404 | The model name is unknown and the server has several personas, a file or vector store id is unknown, or a store does not hold the file. |
 | 422 | The request body is not valid. |
 | 422 | No handler of the persona gave an answer. |
@@ -162,7 +162,7 @@ A handler that fails before it answers is logged, and the next handler runs.
 If none answers, the status is 422 and not 500.
 The 502 status comes from the tool path, where the server calls the chat engine directly.
 An error before the stream starts has the status of the table.
-This includes each error of the tool path.
+This includes each failure of the chat engine on the tool path.
 For a later error, see [errors in a stream](streaming.md#errors-in-a-stream).
 
 ## Legacy paths

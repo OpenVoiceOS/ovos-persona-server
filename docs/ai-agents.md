@@ -138,6 +138,7 @@ A failed call has `isError` set and gives the reason as text.
 
 In the manual, each tool has one input, `body`, which holds the tool arguments.
 A UTCP client therefore calls a tool like this.
+This example uses the Python packages `utcp` and `utcp-http`.
 
 ```python
 import asyncio

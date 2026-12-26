@@ -71,7 +71,7 @@ docker run -p 8337:8337 my-persona
 curl -s http://localhost:8337/openai/v1/models
 ```
 
-The last handler gives a fixed line when the others have no answer.
+The last handler gives one of its canned lines, picked at random, when the others have no answer.
 
 ## Tools
 
