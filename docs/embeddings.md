@@ -1,129 +1,83 @@
 # Embeddings
+<!-- agent-hint
+covers: the shared embeddings backend and the embedding request shapes of each vendor API
+source: ovos_persona_server/embeddings.py, ovos_persona_server/config.py, ovos_persona_server/chat.py, ovos_persona_server/aws_bedrock.py
+generated: no
+verify: python3 docs/check_examples.py
+see: api-compatibility.md, rag.md
+-->
 
-## Overview
+One embeddings backend serves every embedding route of the server and the vector store search.
+The routes are on the [API compatibility page](api-compatibility.md).
+The Anthropic API has no embedding route.
 
-A **single, swappable embeddings backend** powers every embeddings surface and the
-vector-store search path. Each endpoint only translates request/response shapes; they
-all delegate to the same `get_embeddings_backend` (`ovos_persona_server/embeddings.py`).
-Swap the provider in one place (`TEXT_EMBEDDINGS_PLUGIN`) and it changes everywhere.
+## Set up the backend
 
-| Endpoint | Router | Shape |
+The default plugin is `ovos-gguf-embeddings-plugin`, from the package `ovos-gguf-plugin`.
+The server does not install it.
+
+```bash
+uv pip install --prerelease=allow ovos-gguf-plugin
+```
+
+The server asks that plugin for the model `all-MiniLM-L6-v2` unless `EMBEDDINGS_MODEL` names another.
+
+`TEXT_EMBEDDINGS_PLUGIN` selects any other OVOS text embeddings plugin.
+Such a plugin gets these settings.
+
+| Plugin setting | Value |
+| :--- | :--- |
+| `model` | `EMBEDDINGS_MODEL`, else `OPENAI_MODEL` |
+| `api_url` | `EMBEDDINGS_URL`, else `OPENAI_URL` |
+| `key` | `EMBEDDINGS_KEY`, else `OPENAI_KEY` |
+
+Set `EMBEDDINGS_MODEL` for such a plugin.
+Without it the plugin gets the chat model name `llama3.1:8b`.
+See [issue 169](https://github.com/OpenVoiceOS/ovos-persona-server/issues/169).
+
+## Fallback
+
+When the plugin does not load, the embedding routes use a handler of the default persona that has `get_embeddings`.
+When there is none, the routes return HTTP 501.
+The vector store routes have no fallback.
+When the plugin does not load, some of them return HTTP 500.
+These are the routes that create, delete or search a store, and the routes that add a file to a store or remove it.
+
+## Client example
+
+```python
+from openai import OpenAI
+from ollama import Client
+
+openai_client = OpenAI(base_url="http://localhost:8337/openai/v1", api_key="unused")
+print(len(openai_client.embeddings.create(model="default", input=["hello", "world"]).data))
+
+ollama_client = Client(host="http://localhost:8337/ollama")
+print(len(ollama_client.embed(model="default", input=["hello", "world"]).embeddings))
+```
+
+The OpenAI route refuses an empty `model`.
+
+## Request and response shapes
+
+| Route | Request | Response |
 | :--- | :--- | :--- |
-| `POST /openai/v1/embeddings` | `chat.py` | OpenAI |
-| `POST /ollama/api/embed` | `ollama.py` | Ollama batch (`input`) |
-| `POST /ollama/api/embeddings` | `ollama.py` | Ollama legacy (`prompt`) |
-| `POST /cohere/v1/embed` | `cohere.py` | Cohere |
-| `POST /gemini/v1beta/models/{model}:embedContent` | `gemini.py` | Gemini (single) |
-| `POST /gemini/v1beta/models/{model}:batchEmbedContents` | `gemini.py` | Gemini (batch) |
-| `POST /tgi/embed` | `huggingface_tgi.py` | HF Text-Embeddings-Inference |
-| `POST /bedrock/model/{model}/invoke` | `aws_bedrock.py` | Bedrock Titan / Cohere embed |
+| OpenAI `embeddings` | `input`: string or list | `data[].embedding` |
+| Ollama `embed` | `input`: string or list, and `model` | `embeddings` |
+| Ollama `embeddings` | `prompt`: string | `embedding` |
+| Cohere `embed` | `texts`: list | `embeddings` and `texts` |
+| Gemini `embedContent` | `content.parts[].text` | `embedding.values` |
+| Gemini `batchEmbedContents` | `requests[].content` | `embeddings[].values` |
+| TGI `embed` | `inputs`: string or list | a JSON array of vectors |
+| Bedrock `invoke`, Titan | `inputText` | `embedding` |
+| Bedrock `invoke`, Cohere | `texts` | `embeddings` |
 
-Each Gemini route is also mounted under `/gemini/v1/models`.
+The OpenAI route accepts `encoding_format` set to `base64`.
+It accepts `dimensions` and ignores it, so the plugin decides the vector size.
+The server does not send the model name of a request to the plugin.
 
-Anthropic has no first-party embeddings API, so the Anthropic surface intentionally
-exposes none.
+A Bedrock id that contains `cohere.embed` gets the Cohere response.
+Other embedding ids get the Titan response, which holds the first vector only.
 
-## Backend resolution
-
-`get_embeddings_backend` resolves, in order:
-
-1. the configured `TEXT_EMBEDDINGS_PLUGIN` (default `ovos-gguf-embeddings-plugin`) —
-   point it at a remote service with `EMBEDDINGS_URL` / `EMBEDDINGS_MODEL` /
-   `EMBEDDINGS_KEY` for OpenAI-compatible plugins;
-2. otherwise, a persona solver exposing `get_embeddings(text) -> list[float]`.
-
-If neither is available the endpoints return **HTTP 501 Not Implemented**:
-
-```json
-{"detail": "No embeddings backend available: configure TEXT_EMBEDDINGS_PLUGIN ..."}
-```
-
-See [rag.md](rag.md) for how the same backend drives vector-store search.
-
-## Request and Response Formats
-
-### OpenAI (`POST /openai/v1/embeddings`)
-
-**Request** (`OpenAIEmbeddingsRequest` — `ovos_persona_server/chat.py:345`):
-```json
-{
-  "model": "text-embedding-ada-002",
-  "input": "text to embed"
-}
-```
-`input` may be a string or list of strings.
-
-**Response**:
-```json
-{
-  "object": "list",
-  "data": [
-    {"object": "embedding", "embedding": [0.1, 0.2, ...], "index": 0}
-  ],
-  "model": "text-embedding-ada-002",
-  "usage": {"prompt_tokens": 0, "total_tokens": 0}
-}
-```
-
-### Ollama (`POST /ollama/api/embeddings`)
-
-**Request** (`OllamaEmbedRequest` — `ovos_persona_server/schemas/ollama.py`):
-```json
-{
-  "model": "any-string",
-  "input": "text to embed"
-}
-```
-`input` may be a string or list of strings. If a list, strings are joined with a space before passing to the solver.
-
-**Response** (`OllamaEmbedResponse`):
-```json
-{
-  "embeddings": [[0.1, 0.2, ...]]
-}
-```
-
-### Cohere (`POST /cohere/v1/embed`)
-
-**Request** (`CohereEmbedRequest` — `ovos_persona_server/cohere.py:45`):
-```json
-{
-  "texts": ["text one", "text two"],
-  "input_type": "search_document"
-}
-```
-`texts` must be a non-empty list.
-
-**Response**:
-```json
-{
-  "id": "<24 chars>",
-  "embeddings": [[0.1, 0.2, ...], [0.3, 0.4, ...]],
-  "texts": ["text one", "text two"],
-  "meta": {"api_version": {"version": "1"}}
-}
-```
-
-### Gemini (`POST /gemini/v1beta/models/{model}:embedContent`)
-
-**Request**: `{"content": {"parts": [{"text": "text to embed"}]}}`
-**Response**: `{"embedding": {"values": [0.1, 0.2, ...]}}`
-
-The batch variant `:batchEmbedContents` takes `{"requests": [{"content": {...}}, ...]}`
-and returns `{"embeddings": [{"values": [...]}, ...]}`.
-
-### HuggingFace TGI (`POST /tgi/embed`)
-
-Text-Embeddings-Inference shape — **Request**: `{"inputs": "text" | ["a", "b"]}`,
-**Response**: a bare JSON array of vectors `[[0.1, ...], ...]`.
-
-### AWS Bedrock (`POST /bedrock/model/{model}/invoke`)
-
-Embedding model ids (`amazon.titan-embed-*`, `cohere.embed-*`) route to the backend:
-- Titan — **Request** `{"inputText": "..."}` → **Response** `{"embedding": [...], "inputTextTokenCount": N}`
-- Cohere — **Request** `{"texts": [...]}` → **Response** `{"embeddings": [[...]], "texts": [...], ...}`
-
-## Notes
-
-- Token counts in `usage` are always zero — the backend does not report them.
-- `encoding_format` and `dimensions` from the OpenAI request schema are accepted but not acted on; the vector format is determined entirely by the backend (`encoding_format="base64"` returns 500 — not yet implemented).
+---
+[← Prev](multi-persona.md) · [Home](index.md) · [Next →](rag.md)

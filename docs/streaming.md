@@ -1,152 +1,93 @@
 # Streaming
+<!-- agent-hint
+covers: the stream format and the stream errors of each vendor API
+source: ovos_persona_server/chat.py, ovos_persona_server/ollama.py, ovos_persona_server/anthropic.py, ovos_persona_server/gemini.py, ovos_persona_server/cohere.py, ovos_persona_server/huggingface_tgi.py, ovos_persona_server/aws_bedrock.py, ovos_persona_server/persona.py
+generated: no
+verify: python3 docs/check_examples.py
+see: api-compatibility.md
+-->
 
-All streaming is driven by `persona.stream(messages)` — a synchronous generator yielding text chunks. Each router wraps this generator in an `async` generator and returns a `StreamingResponse`.
+This page shows what a client receives when it asks for a stream.
 
----
+A persona streams sentences, not tokens.
+Each chunk holds what the handler yields, usually one sentence.
+The server puts a space between sentences, except after Chinese or Japanese text.
 
-## OpenAI — Server-Sent Events
+## Formats
 
-**Endpoint**: `POST /openai/v1/chat/completions` with `"stream": true`
+| API | How to ask | Media type | Shape |
+| :--- | :--- | :--- | :--- |
+| OpenAI chat and completions | `"stream": true` | `text/event-stream` | `data:` events, then `data: [DONE]` |
+| Ollama chat and generate | `"stream": true` | `application/json` | One JSON object on each line |
+| Anthropic | `"stream": true` | `text/event-stream` | Named events |
+| Gemini | the `streamGenerateContent` route | `text/event-stream` | `data:` events |
+| Cohere | `"stream": true` | `application/json` | One JSON object on each line |
+| TGI | the `/tgi/generate_stream` route, or `"stream": true` on `/tgi` | `text/event-stream` | `data:` events |
+| Bedrock | the `invoke-with-response-stream` route | `application/vnd.amazon.eventstream` | Binary AWS event frames |
 
-**Media type**: `text/event-stream`
+## OpenAI
 
-**Format**: Each chunk is prefixed `data: ` followed by a JSON object and `\n\n`. The stream ends with `data: [DONE]\n\n`.
+The first chunk has the role and an empty `content`.
+Each next chunk has a part of the answer in `delta.content`.
+The last chunk has `finish_reason` set to `stop`, and `data: [DONE]` follows.
+With `stream_options.include_usage`, the last chunk of a chat stream also has `usage`.
+A stream from the [tool path](ai-agents.md#tool-calls-in-a-chat-request) has no `usage`.
 
-```
-data: {"id":"chatcmpl-...","object":"chat.completion.chunk","created":...,"model":"...","choices":[{"index":0,"delta":{"role":"assistant","content":""},"finish_reason":null}]}\n\n
-data: {"id":"chatcmpl-...","object":"chat.completion.chunk","choices":[{"index":0,"delta":{"role":"assistant","content":"hello"},"finish_reason":null}]}\n\n
-data: {"id":"chatcmpl-...","object":"chat.completion.chunk","choices":[{"index":0,"delta":{},"finish_reason":"stop"}]}\n\n
-data: [DONE]\n\n
-```
+A request that takes the [tool path](ai-agents.md#tool-calls-in-a-chat-request) gets its answer after the tool calls end.
+The server then sends the answer in one chunk for each line, or sends the `tool_calls` of the answer.
 
-**Source**: `ovos_persona_server/chat.py` — `streaming_chat_response()` inner generator, lines 125–193.
+The completion route sends `text_completion` objects with the text in `choices[0].text`.
 
-**Usage in final chunk**: Included only if `stream_options.include_usage` is true in the request.
+## Ollama
 
----
+Chat chunks hold the text in `message.content`.
+Generate chunks hold it in `response`.
+The last object has `"done": true` and `done_reason`.
 
-## Ollama — Newline-delimited JSON
+## Anthropic
 
-**Endpoint**: `POST /ollama/api/chat` or `POST /ollama/api/generate` with `"stream": true`
+The events come in this order: `message_start`, `content_block_start`, one `content_block_delta` for each chunk,
+`content_block_stop`, `message_delta` and `message_stop`.
 
-**Media type**: `application/json`
+## Gemini
 
-**Format**: Each chunk is a complete JSON object followed by `\n`. No `data:` prefix. The final chunk has `"done": true`.
+Each event is a complete response object with one part of the text and `finishReason` set to `STOP`.
 
-Chat (`/chat`) chunks:
-```
-{"model":"...","created_at":"...","message":{"role":"assistant","content":"hello"},"done":false,"total_duration":...}\n
-{"model":"...","created_at":"...","message":{"role":"assistant","content":" world"},"done":false}\n
-{"model":"...","created_at":"...","message":{"role":"assistant","content":""},"done":true,"done_reason":"stop",...}\n
-```
+## Cohere
 
-Generate (`/generate`) chunks — note `"response"` key instead of `"message"`:
-```
-{"model":"...","created_at":"...","response":"hello","done":false}\n
-{"model":"...","created_at":"...","response":"","done":true,"done_reason":"stop"}\n
-```
+The chat route sends `text-generation` events and one `stream-end` event with the full response.
+The generate route sends objects with `text` and `is_finished`.
 
-**Source**: `ovos_persona_server/ollama.py` — `streaming_ollama_chat_response()` (line 136) and `streaming_ollama_generate_response()` (line 274).
+## TGI
 
----
+Each event has a `token` object.
+The last event has `generated_text` and `details`.
 
-## Anthropic — SSE with named events
+## Bedrock
 
-**Endpoint**: `POST /anthropic/v1/messages` with `"stream": true`
+Each frame is a `chunk` event, which `boto3` reads with `invoke_model_with_response_stream`.
+The chunk has `outputText` for every model id.
+The last chunk has `completionReason`.
 
-**Media type**: `text/event-stream`
+## Errors in a stream
 
-**Format**: Each event has an `event:` line followed by `data:` line and `\n\n`. Event sequence:
+The HTTP status is 200 when the stream starts.
+An error after that arrives as one more item, and the stream then ends.
+On the [tool path](ai-agents.md#tool-calls-in-a-chat-request), the tool calls end before the stream starts.
+A failure of the chat engine therefore gets an HTTP error status.
+A toolbox tool that fails causes no HTTP error. The server gives the error to the model as the tool result.
+When a handler fails in the middle of its answer, the stream ends with no error item, and the server logs the failure.
 
-```
-event: message_start
-data: {"type":"message_start","message":{"id":"msg_...","type":"message","role":"assistant","content":[],"model":"...","stop_reason":null,"usage":{"input_tokens":0,"output_tokens":0}}}
-
-event: content_block_start
-data: {"type":"content_block_start","index":0,"content_block":{"type":"text","text":""}}
-
-event: content_block_delta
-data: {"type":"content_block_delta","index":0,"delta":{"type":"text_delta","text":"hello"}}
-
-event: content_block_stop
-data: {"type":"content_block_stop","index":0}
-
-event: message_delta
-data: {"type":"message_delta","delta":{"stop_reason":"end_turn"},"usage":{"output_tokens":0}}
-
-event: message_stop
-data: {"type":"message_stop"}
-```
-
-**Source**: `ovos_persona_server/anthropic.py` — `_stream()` inner generator, lines 82–115.
-
----
-
-## Gemini — SSE of GeminiResponse objects
-
-**Endpoint**: `POST /gemini/v1beta/models/{model_id}:streamGenerateContent` (also under `/gemini/v1/models`)
-
-**Media type**: `text/event-stream`
-
-**Format**: Each event is `data: <GeminiResponse JSON>\n\n`. The GeminiResponse has the same structure as the non-streaming response.
-
-```
-data: {"candidates":[{"content":{"role":"model","parts":[{"text":"hello"}]},"finishReason":"STOP","index":0}]}\n\n
-data: {"candidates":[{"content":{"role":"model","parts":[{"text":" world"}]},"finishReason":"STOP","index":0}]}\n\n
-```
-
-**Source**: `ovos_persona_server/gemini.py` — `_stream()` inner generator.
+| API | Error item |
+| :--- | :--- |
+| OpenAI chat | `error` object with `type` `persona_no_answer` or `server_error` |
+| OpenAI completions | `error` object with `type` `server_error` |
+| Ollama | `error` and `done_reason` `error` |
+| Anthropic | `error` event |
+| Gemini | `data:` object with `error` |
+| Cohere | object with `finish_reason` `ERROR` |
+| TGI | `data:` object with `error` |
+| Bedrock | chunk with `error` |
 
 ---
-
-## Cohere — Newline-delimited JSON with `event_type`
-
-**Endpoint**: `POST /cohere/v1/chat` with `"stream": true`
-
-**Media type**: `application/json`
-
-**Format**: Newline-delimited JSON objects. Each chunk has an `event_type` field. The final chunk has `event_type: "stream-end"`.
-
-```
-{"event_type":"text-generation","text":"hello"}\n
-{"event_type":"text-generation","text":" world"}\n
-{"event_type":"stream-end","finish_reason":"COMPLETE","response":{"id":"...","text":"hello world","message":{...}}}\n
-```
-
-**Source**: `ovos_persona_server/cohere.py` — `_stream()` inner generator, lines 107–128.
-
----
-
-## HuggingFace TGI — SSE of token events
-
-**Endpoint**: `POST /tgi/generate_stream`
-
-**Media type**: `text/event-stream`
-
-**Format**: Each event is `data:<token JSON>\n\n`. The final event has `"generated_text"` set to the full text and a `"details"` block.
-
-```
-data:{"token":{"id":1,"text":"hello","logprob":-1.0,"special":false},"generated_text":null,"details":null}\n\n
-data:{"token":{"id":2,"text":" world","logprob":-1.0,"special":false},"generated_text":null,"details":null}\n\n
-data:{"token":{"id":0,"text":"","logprob":0.0,"special":true},"generated_text":"hello world","details":{"finish_reason":"eos_token","generated_tokens":2}}\n\n
-```
-
-**Source**: `ovos_persona_server/huggingface_tgi.py` — `_stream()` inner generator, lines 93–117.
-
----
-
-## AWS Bedrock — SSE of outputText events
-
-**Endpoint**: `POST /bedrock/model/{model_id}/invoke-with-response-stream`
-
-**Media type**: `text/event-stream`
-
-**Format**: Each event is `data:<JSON>\n\n`. Chunks have `"outputText"` with the chunk text. The final event has `"completionReason"`.
-
-```
-data:{"outputText":"hello","index":0,"totalOutputTextTokenCount":null}\n\n
-data:{"outputText":" world","index":0,"totalOutputTextTokenCount":null}\n\n
-data:{"outputText":"","index":0,"totalOutputTextTokenCount":2,"completionReason":"FINISH"}\n\n
-```
-
-**Source**: `ovos_persona_server/aws_bedrock.py` — `_stream()` inner generator, lines 174–185.
+[← Prev](api-compatibility.md) · [Home](index.md) · [Next →](multi-persona.md)
